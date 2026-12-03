@@ -109,24 +109,22 @@ function get_report_stats(): array
 function find_overlapping_keywords(array $keywords): array
 {
     $pairs = [];
+    $seen = [];
+    $index = 0;
     foreach ($keywords as $a) {
         foreach ($keywords as $b) {
             if ($a !== $b && $a !== '' && $b !== '' && mb_stripos((string) $a, (string) $b) !== false) {
-                $pairs[] = [(string) $a, (string) $b];
+                $pair = [(string) $a, (string) $b];
+                $key = strlen($pair[0]) . ':' . $pair[0] . strlen($pair[1]) . ':' . $pair[1];
+                if (!isset($seen[$key])) {
+                    $seen[$key] = true;
+                    $pairs[$index] = $pair;
+                }
+                $index++;
             }
         }
     }
-    $unique_pairs = [];
-    $seen = [];
-    foreach ($pairs as $index => $pair) {
-        $key = strlen($pair[0]) . ':' . $pair[0] . strlen($pair[1]) . ':' . $pair[1];
-        if (isset($seen[$key])) {
-            continue;
-        }
-        $seen[$key] = true;
-        $unique_pairs[$index] = $pair;
-    }
-    return $unique_pairs;
+    return $pairs;
 }
 
 function check_url_alive(string $url): bool
